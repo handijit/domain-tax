@@ -1,0 +1,19 @@
+{
+  "extends": "@handijitcom/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node 24 (the engines floor), Electron's processes and every evergreen browser run ES2023
+    // natively; nothing to downlevel.
+    "target": "ES2023",
+    // No DOM and no Node: both entries use only the language, Intl and their peers, so a browser
+    // or Node API in lib/ is a type error. The SQLite connection is @handijitcom/data's type.
+    "lib": ["ES2023"],
+    "types": [],
+    // The SQLite entry reaches the pure entry by the published name (section 21), never by a
+    // relative path; in the source tree that name points at the barrel. The build keeps it
+    // external.
+    "paths": {
+      "@handijitcom/domain-tax": ["./lib/index.ts"],
+      "@handijitcom/domain-tax/*": ["./lib/*.ts"]
+    }
+  }
+}
