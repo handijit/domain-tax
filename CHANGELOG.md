@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- `TAX_MODULE` from `/sqlite`: the module (`tax`) for `@handijitcom/engine-kit`'s migration
+  chain, so an engine declares it without an adapter.
+
 ## [1.0.0] - 2026-12-12
 
 First release under the `@handijitcom` scope: previously `@handijit/domain-tax` 0.4.0,
@@ -386,7 +393,8 @@ The first version, on the data contract 1.1.
   the `vergi_rule` and `vergi_code_map` tables with `createVergiService` in `/sqlite`.
 - Parity tests with Stok Takip Programı 1.0's document totals and price helpers.
 
-[Unreleased]: https://github.com/handijit/domain-tax/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/handijit/domain-tax/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/handijit/domain-tax/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/handijit/domain-tax/releases/tag/v1.0.0
 [0.4.0]: https://github.com/handijit/domain-tax/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/handijit/domain-tax/compare/v0.3.3...v0.3.4

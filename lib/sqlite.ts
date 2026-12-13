@@ -15,11 +15,16 @@ import migrateTaxSchema from "./sqlite/migrate-tax-schema";
 import type { MigrateTaxOptions } from "./sqlite/migrate-tax-schema";
 import TaxError from "./sqlite/tax-error";
 import type { TaxErrorCode } from "./sqlite/tax-error";
-import { TAX_SCHEMA_V1_SQL, TAX_SCHEMA_VERSION } from "./sqlite/tax-schema";
+import {
+  TAX_MODULE,
+  TAX_SCHEMA_V1_SQL,
+  TAX_SCHEMA_VERSION,
+} from "./sqlite/tax-schema";
 import taxSchemaVersion from "./sqlite/tax-schema-version";
 import TAX_TABLES from "./sqlite/tax-tables";
 
 export {
+  TAX_MODULE,
   createTaxService,
   migrateTaxSchema,
   TAX_SCHEMA_V1_SQL,

@@ -142,6 +142,10 @@ tax.ruleFor({ scope: "fatura", condition: "Temizlik", date: "2026-11-12" })
   ?.withholdingCode; // "612"
 ```
 
+For an engine's migration chain, `TAX_MODULE` (same entry) declares the module as
+`@handijitcom/engine-kit`'s `defineEngineModule` takes it: `tax`, layer `domain`, its tables and
+steps, nothing before it but `data` and `enginekit`.
+
 ## The calculation
 
 `calculateDocument` applies the engine specification's rules (ön muhasebe ve finans §4.4, rules 1

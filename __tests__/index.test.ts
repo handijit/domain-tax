@@ -36,6 +36,7 @@ const PURE_EXPORTS = [
 const SQLITE_EXPORTS = [
   "createTaxService",
   "migrateTaxSchema",
+  "TAX_MODULE",
   "TAX_SCHEMA_V1_SQL",
   "TAX_SCHEMA_VERSION",
   "TAX_TABLES",

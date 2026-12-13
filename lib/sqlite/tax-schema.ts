@@ -4,6 +4,8 @@ import {
   SEARCH_COLUMN_SQL,
 } from "@handijitcom/data/sqlite";
 
+import TAX_TABLES from "./tax-tables";
+
 const PCT = (column: string): string =>
   `${column} INTEGER CHECK (${column} IS NULL OR ${column} BETWEEN 0 AND 10000)`;
 
@@ -64,4 +66,18 @@ const TAX_SCHEMA_STEPS: readonly string[] = [TAX_SCHEMA_V1_SQL];
 /** The version this package's service expects. */
 const TAX_SCHEMA_VERSION = TAX_SCHEMA_STEPS.length;
 
-export { TAX_SCHEMA_STEPS, TAX_SCHEMA_V1_SQL, TAX_SCHEMA_VERSION };
+/**
+ * The module as an engine's migration chain takes it (`@handijitcom/engine-kit`'s
+ * `defineEngineModule`, ORTAK §8): every engine declares it from here, so its name, layer, tables
+ * and steps never drift between engines. It references no other module's tables (`after` is
+ * empty).
+ */
+const TAX_MODULE = Object.freeze({
+  name: "tax",
+  layer: "domain",
+  tables: Object.freeze(Object.values(TAX_TABLES)),
+  steps: TAX_SCHEMA_STEPS,
+  after: Object.freeze([]),
+} as const);
+
+export { TAX_MODULE, TAX_SCHEMA_STEPS, TAX_SCHEMA_V1_SQL, TAX_SCHEMA_VERSION };
