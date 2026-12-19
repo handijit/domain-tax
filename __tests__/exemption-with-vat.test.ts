@@ -5,7 +5,7 @@ import { calculateDocument, TAX_TEXTS } from "../lib/index";
 import type { DocumentLineInput } from "../lib/index";
 import { p, pct, q } from "./support/units";
 
-// The owner's decision (12 December 2026): an exemption code that exempts the line's own VAT
+// An exemption code that exempts the line's own VAT
 // goes only with a 0 % rate. GİB's list (tr-codes' TAX_EXEMPTION_REASONS) groups the codes: the
 // full (3xx) and partial (2xx) VAT exemptions mean a 0 % line; the others go with VAT.
 

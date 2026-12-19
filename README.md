@@ -366,7 +366,7 @@ GİB's code tables are `@handijitcom/tr-codes`' reference tables and are stored 
 ## Migrating from @handijit/domain-tax
 
 The signatures and the document arithmetic are 0.4.0's; the `vergi` names are English now, the
-tables migrate in one step, and an owner's rule on exemption codes is new. Over 480,010 random
+tables migrate in one step, and the rule on exemption codes is new. Over 480,010 random
 calls of the pure entry and 80,000 steps of random scripts on SQLite (the archive's names mapped to
 the new ones), the archive build and this one answer alike apart from the rows below.
 

@@ -323,7 +323,7 @@ const prepareLine = (
   }
 
   // Rule 9 and the codes: checked against GİB's lists on the document's day. A code that exempts
-  // the line's own VAT goes only with a 0 % rate (the owner's decision, 12 December 2026).
+  // the line's own VAT goes only with a 0 % rate.
   const exemptionCode = blankToNull(line.exemptionCode);
   if (exemptionCode !== null) {
     const field = `${at}.exemptionCode`;
