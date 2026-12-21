@@ -4,10 +4,13 @@ import type { Pct2 } from "@handijitcom/decimal";
 import TAX_TYPE_CODES from "../modules/tax-type-codes";
 import type { DocumentLineResult, TaxBreakdownRow } from "../types";
 import type { Working } from "./document-line.helper";
-import { inVatBaseTotal } from "./document-split.helper";
+import { vatBaseOf } from "./document-split.helper";
 
 /** The withheld VAT and the stopaj of a line, and its result. */
-const finish = (line: Working): DocumentLineResult => {
+const finish = (
+  line: Working,
+  pricesIncludeVat: boolean
+): DocumentLineResult => {
   const withholding =
     line.share === null
       ? 0
@@ -34,7 +37,12 @@ const finish = (line: Working): DocumentLineResult => {
       amount: asKurus(line.otherAmounts[n] as number),
     })),
     otherTax: asKurus(otherTax),
-    vatBase: asKurus(line.base + line.otv + inVatBaseTotal(line)),
+    vatBase: asKurus(vatBaseOf(line, pricesIncludeVat)),
+    ...(line.specialBase === null
+      ? {}
+      : {
+          outsideVatBase: asKurus(line.net - line.allocated - line.taxedPart),
+        }),
     vatRate: line.vatRate as Pct2,
     vat: asKurus(line.vat),
     vatAdjustment: asKurus(line.adjustment),
@@ -66,6 +74,13 @@ const addTo = (
           base: asKurus(found.base + row.base),
           amount: asKurus(found.amount + row.amount),
           adjustment: asKurus(found.adjustment + row.adjustment),
+          ...(found.outsideVatBase === undefined
+            ? {}
+            : {
+                outsideVatBase: asKurus(
+                  found.outsideVatBase + (row.outsideVatBase as number)
+                ),
+              }),
         }
   );
 };
@@ -74,7 +89,8 @@ const addTo = (
 const pad = (value: number): string => String(value).padStart(16, "0");
 
 /**
- * The tax breakdown (`belge_vergisi`): VAT by rate and exemption code, ÖTV by code and rate,
+ * The tax breakdown (`belge_vergisi`): VAT by rate and exemption code (a special base's lines in
+ * a row of their own by rate and special base code), ÖTV by code and rate,
  * other taxes by code and rate, withholding by code and share, stopaj by code and rate. In that
  * order of kinds, each kind by its key (code, then the numbers).
  */
@@ -92,8 +108,11 @@ const breakdown = (
   };
   lines.forEach((line, n) => {
     const working = inputs[n] as Working;
-    const exemption = line.vatRate === 0 ? line.exemptionCode : null;
-    addTo(rows, `1|${pad(line.vatRate)}|${exemption ?? ""}`, {
+    const outside = line.outsideVatBase;
+    const exemption =
+      line.vatRate === 0 || outside !== undefined ? line.exemptionCode : null;
+    const special = outside === undefined ? "" : "|ozel_matrah";
+    addTo(rows, `1|${pad(line.vatRate)}|${exemption ?? ""}${special}`, {
       ...empty,
       type: "kdv",
       code: TAX_TYPE_CODES.vat,
@@ -102,6 +121,7 @@ const breakdown = (
       base: line.vatBase,
       amount: line.vat,
       adjustment: line.vatAdjustment,
+      ...(outside === undefined ? {} : { outsideVatBase: outside }),
     });
     const otv = working.otvInput;
     if (otv !== null) {

@@ -39,6 +39,36 @@ payment means, country and currency codes all come from `@handijitcom/tr-codes`,
 from GİB's UBL-TR code lists (UBL-TR Kod Listeleri V 1.43, 27.07.2026) and e-invoice package; its
 own `SOURCES` table lists them. This package never copies a code.
 
+## Special VAT base (özel matrah)
+
+Read on **22 December 2026**. The law is quoted from mevzuat.gov.tr's text, the tebliğ from its
+consolidated text there.
+
+- **Gold (23/e).** Katma Değer Vergisi Kanunu (3065), madde 23/e —
+  <https://www.mevzuat.gov.tr/MevzuatMetin/1.5.3065.doc>: "Altından mamül veya altın ihtiva eden
+  ziynet eşyaları ile sikke altınların teslim ve ithalinde matrah, külçe altın bedeli düşüldükten
+  sonra kalan miktardır." KDV Genel Uygulama Tebliği III/A-4.2.1 —
+  <https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=19631&mevzuatTur=Teblig&mevzuatTertip=5>:
+  the bullion's value is taken off the sale price at Borsa İstanbul's closing price of the last
+  business day with trading, by the good's fineness. Silver: III/A-4.2.2, the same.
+- **Second-hand vehicles and real estate (23/f).** The law's madde 23/f: "matrah, alış bedeli
+  düşüldükten sonra kalan tutardır", for a dealer's good bought from someone who is no VAT payer (or
+  under an exemption) and not changed in its essence. Tebliğ III/A-4.9, example 1: bought for
+  32.000 TL, sold for 40.000 TL before VAT, VAT on 8.000 TL (a test). Who may use it is the
+  program's rule.
+- **Discounts.** Madde 25/a and tebliğ III/A-6.1: a discount shown on the invoice is not in the
+  matrah. The base being the price less a fixed value, a document discount comes off it whole.
+- **Withholding.** Neither text joins it to a special base. GİB's e-invoice schematron (package as
+  in "Rounding", `UBL-TR_Common_Schematron.xml`) takes codes 801–812 only on an invoice of type
+  `OZELMATRAH`, `IADE` or `SGK` (`TaxExemptionReasonCodeCheck`) and no `WithholdingTaxTotal` on
+  `OZELMATRAH` (`GeneralWithholdingTaxTotalCheck`): refused here.
+- **On the e-invoice.** GİB's sample `OZELMATRAH.xml`
+  (<https://ebelge.gib.gov.tr/dosyalar/kilavuzlar/UBL-TR1.2.1_Paketi.zip>): the VAT `TaxSubtotal`
+  has the special base as `TaxableAmount` and the code as `TaxExemptionReasonCode`, while
+  `LineExtensionAmount` is the line's whole amount.
+- **Not found in these texts, so not a rule here:** a sale below the bullion's value or the purchase
+  price, and ÖTV or another tax of the VAT base on such a line. The VAT rate is the line's input.
+
 ## Rounding
 
 - Every rounding is the data contract's: half away from zero, once, on the exact result

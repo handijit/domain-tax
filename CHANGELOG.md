@@ -6,6 +6,23 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- **Special VAT base (özel matrah, KDV Kanunu madde 23):** `DocumentLineInput.specialVatBase`, the
+  VAT base of a line whose VAT is not taken on its whole amount (jewellery less its bullion, a
+  second-hand vehicle less its purchase price), with GİB's special base code (801–812) in
+  `exemptionCode`. The caller gives it without VAT, after the line's own discounts; a document
+  discount comes off it whole. It works in both VAT modes and with `rateTotal`.
+- `outsideVatBase` on such a line's result and on its VAT row in the breakdown: the part of the
+  price VAT is not taken on. The row is apart from the rate's other rows and carries the code in
+  `exemptionCode`.
+- Issues `SPECIAL_BASE_CODE_REQUIRED`, `SPECIAL_BASE_TOO_LARGE`, `SPECIAL_BASE_DISCOUNT_TOO_LARGE`,
+  `SPECIAL_BASE_WITH_WITHHOLDING` and `SPECIAL_BASE_WITH_TAX`, with their sentences in `TAX_TEXTS`.
+
+A document without a `specialVatBase` answers bit for bit as in 1.1.0; no field is added to it.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

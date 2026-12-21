@@ -122,7 +122,7 @@ const calculateDocument = (
   for (const line of working) split(line, pricesIncludeVat, minorDigits, issue);
   if (vatRounding === "rateTotal")
     adjustPerRate(working, pricesIncludeVat, issue);
-  const lines = working.map(finish);
+  const lines = working.map((line) => finish(line, pricesIncludeVat));
 
   const total = (pick: (line: DocumentLineResult) => number): Kurus =>
     sum(lines.map(pick)) as Kurus;

@@ -32,6 +32,9 @@ with their official sources, and the user's dated tax rules and code map as tabl
   day it left it and the Official Gazette it is read from (`TAX_SOURCES`, [docs/SOURCES.md]).
   A rate that could not be read from a primary source (stopaj, ÖTV) is not shipped: it is the
   line's input or the user's dated rule.
+- **A special VAT base (özel matrah).** A line can carry its own VAT base with GİB's special base
+  code: gold and silver jewellery less its bullion, a second-hand vehicle less its purchase
+  price. See [Special VAT base](#special-vat-base-özel-matrah).
 - **Never throws for what a user types.** A missing exemption code, an unknown withholding code,
   a discount that is too large come back as `issues` with a Turkish sentence; the document
   editor recalculates on every key. A number of the wrong kind (a fraction, below zero) is a bug
@@ -43,7 +46,7 @@ with their official sources, and the user's dated tax rules and code map as tabl
   `tax_rule` and `tax_code_map` tables and their service, over the host's
   [`@handijitcom/data`][data] context).
 - **Offline.** No outside service, no provider, no server.
-- **194 tests, 100 % coverage** of statements, branches, functions and lines.
+- **215 tests, 100 % coverage** of statements, branches, functions and lines.
 
 ## Table of contents
 
@@ -176,11 +179,56 @@ tebliğler were not all read. It belongs to the engine's "BA ve BS ön hazırlı
 plan F2) as the user's dated setting ([docs/SOURCES.md], "Not shipped").
 
 Issues (`TaxIssueCode`): `EXEMPTION_REQUIRED`, `EXEMPTION_UNKNOWN`, `EXEMPTION_NOT_IN_FORCE`, `EXEMPTION_WITH_VAT` (a full or partial VAT exemption on a line with VAT),
+`SPECIAL_BASE_CODE_REQUIRED`, `SPECIAL_BASE_TOO_LARGE`, `SPECIAL_BASE_DISCOUNT_TOO_LARGE`,
+`SPECIAL_BASE_WITH_WITHHOLDING`, `SPECIAL_BASE_WITH_TAX`,
 `WITHHOLDING_CODE_REQUIRED`, `WITHHOLDING_UNKNOWN`, `WITHHOLDING_CODE_REJECTED` (650),
 `WITHHOLDING_NOT_IN_FORCE`, `WITHHOLDING_FRACTION_MISMATCH`, `WITHHOLDING_WITHOUT_VAT`,
 `OTV_CODE_REQUIRED`, `OTV_CODE_UNKNOWN`, `OTV_CODE_NOT_IN_FORCE`, `STOPAJ_CODE_UNKNOWN`,
 `STOPAJ_CODE_NOT_IN_FORCE`, `LINE_DISCOUNT_TOO_LARGE`, `DOCUMENT_DISCOUNT_TOO_LARGE`,
 `OTV_EXCEEDS_AMOUNT`, `OTHER_TAX_EXCEEDS_AMOUNT`, `CURRENCY_UNKNOWN`, `RATE_REQUIRED`.
+
+### Special VAT base (özel matrah)
+
+KDV Kanunu madde 23 takes VAT on a part of the price: what is left after the bullion's value for
+jewellery and coins of gold (23/e, code 805) and silver (808), after the purchase price for a
+second-hand vehicle or real estate a dealer bought without VAT (23/f, code 812). The caller works
+the base out and gives it; the package knows no gold price, no purchase price and no rule of who
+may use it.
+
+```ts
+// A bracelet sold for 50.000,00 TL before VAT, 42.000,00 TL of it bullion.
+const sale = calculateDocument({
+  date: "2026-12-22",
+  lines: [
+    {
+      quantity: asQty4(10_000),
+      unitPrice: asPrice4(500_000_000),
+      vatRate: asPct2(2000), // the caller's rate
+      exemptionCode: "805",
+      specialVatBase: asKurus(800_000), // 8.000,00 TL
+    },
+  ],
+});
+sale.vatTotal; // 160_000 → 1.600,00 TL
+sale.grandTotal; // 5_160_000 → 51.600,00 TL
+sale.taxes[0]; // { type: "kdv", exemptionCode: "805", base: 800_000, outsideVatBase: 4_200_000, … }
+```
+
+- `specialVatBase` is **without VAT**, in both VAT modes, and **after the line's own discounts**:
+  the line's net less the bullion's value or purchase price.
+- A **document discount**'s share of the line comes off the base whole, so what is outside the
+  base (`outsideVatBase`) stays: a discount on the invoice lowers the price (madde 25/a), not the
+  value taken out of it.
+- The line's `vatBase` is the base VAT was taken on, `outsideVatBase` the rest of its `base`. In
+  the breakdown such lines have a VAT row of their own per rate and code; `rateTotal` rounds that
+  row on its own.
+- Zero is a base (no VAT). Below zero or a fraction is thrown.
+- Issues: no special base code (801–812) `SPECIAL_BASE_CODE_REQUIRED`; above the line's amount
+  `SPECIAL_BASE_TOO_LARGE`; a document discount passing it `SPECIAL_BASE_DISCOUNT_TOO_LARGE`; with
+  withholding `SPECIAL_BASE_WITH_WITHHOLDING` (GİB's `OZELMATRAH` invoice may not hold one); with
+  ÖTV or an other tax in the VAT base `SPECIAL_BASE_WITH_TAX`.
+- A line without `specialVatBase` is calculated as before, also under a special base code, and its
+  result has no `outsideVatBase` field.
 
 ## Tables
 
@@ -355,8 +403,8 @@ GİB's code tables are `@handijitcom/tr-codes`' reference tables and are stored 
 
 ## Bundle size
 
-`npm run size` prints the gzip size of each entry against its budget: `build/index.mjs` 18.52 kB
-(budget 19.0 kB) and `build/sqlite.mjs` 5.16 kB (budget 6.0 kB), unminified and with comments.
+`npm run size` prints the gzip size of each entry against its budget: `build/index.mjs` 19.61 kB
+(budget 20.0 kB) and `build/sqlite.mjs` 5.33 kB (budget 6.0 kB), unminified and with comments.
 
 | Entry                            | ESM                | CommonJS           | Types                                     |
 | -------------------------------- | ------------------ | ------------------ | ----------------------------------------- |

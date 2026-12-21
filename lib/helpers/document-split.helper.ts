@@ -79,9 +79,40 @@ const exceeds = (line: Working, issue: ReportIssue): void => {
 };
 
 /**
+ * The part of a line's amount its VAT is taken on when it has a special base (KDV Kanunu madde
+ * 23): the base as given (with its VAT when the prices include VAT) less the line's whole share
+ * of the document discount. The matrah is the price less the bullion's value or the purchase
+ * price, and a discount shown on the invoice lowers the price (madde 25/a) but not what is taken
+ * out of it. A base above the line's amount is cut to it, one the discount passes to zero.
+ */
+const taxedPartOf = (
+  line: Working,
+  specialBase: number,
+  pricesIncludeVat: boolean,
+  issue: ReportIssue
+): number => {
+  const field = `lines[${String(line.index)}].specialVatBase`;
+  const base = Math.min(specialBase, line.net);
+  const part = pricesIncludeVat
+    ? base + percentOf(asKurus(base), line.vatRate as Pct2)
+    : base;
+  if (specialBase > line.net || part > line.net)
+    issue("SPECIAL_BASE_TOO_LARGE", line.index, field);
+  const left = Math.min(part, line.net) - line.allocated;
+  if (left < 0) issue("SPECIAL_BASE_DISCOUNT_TOO_LARGE", line.index, field);
+  return Math.max(left, 0);
+};
+
+/** What a line's VAT is taken on, without VAT: its special base, or rule 5's base. */
+const vatBaseOf = (line: Working, pricesIncludeVat: boolean): number =>
+  line.specialBase === null
+    ? line.base + line.otv + inVatBaseTotal(line)
+    : line.taxedPart - (pricesIncludeVat ? line.vat : 0);
+
+/**
  * Rules 4 to 7 in their fixed order: a line's base, ÖTV, other taxes and VAT from what is left
  * after the discounts. ÖTV and the other taxes are taken on the base; VAT on the base, the ÖTV and
- * the other taxes in the VAT base.
+ * the other taxes in the VAT base, or on the special base alone.
  */
 const split = (
   line: Working,
@@ -91,6 +122,13 @@ const split = (
 ): void => {
   const amount = line.net - line.allocated;
   const otv = line.otvInput;
+  if (line.specialBase !== null)
+    line.taxedPart = taxedPartOf(
+      line,
+      line.specialBase,
+      pricesIncludeVat,
+      issue
+    );
   if (!pricesIncludeVat) {
     line.base = amount;
     line.otv =
@@ -103,7 +141,7 @@ const split = (
       otherAmount(line, tax, amount, minorDigits)
     );
     line.vat = percentOf(
-      asKurus(line.base + line.otv + inVatBaseTotal(line)),
+      asKurus(vatBaseOf(line, pricesIncludeVat)),
       line.vatRate as Pct2
     );
     return;
@@ -112,7 +150,10 @@ const split = (
   // other taxes in the VAT base. The shares of the base are worked out on the base found by
   // dividing out their rates; a percent ÖTV above 0 % takes the rounding's remainder, else the
   // base does.
-  line.vat = vatOfGross(asKurus(amount), line.vatRate as Pct2);
+  line.vat = vatOfGross(
+    asKurus(line.specialBase === null ? amount : line.taxedPart),
+    line.vatRate as Pct2
+  );
   const inside = amount - line.vat;
   const shared = line.others.filter((tax) => tax.inVatBase);
   const fixedInside =
@@ -156,4 +197,4 @@ const split = (
   if (line.base < 0) exceeds(line, issue);
 };
 
-export { exceeds, inVatBaseTotal, spread, split };
+export { exceeds, spread, split, vatBaseOf };

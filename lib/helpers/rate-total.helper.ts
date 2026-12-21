@@ -4,13 +4,11 @@ import type { Pct2 } from "@handijitcom/decimal";
 import vatOfGross from "../modules/vat-of-gross";
 import { PCT_WHOLE } from "./checks.helper";
 import type { ReportIssue, Working } from "./document-line.helper";
-import { exceeds, inVatBaseTotal } from "./document-split.helper";
+import { exceeds, vatBaseOf } from "./document-split.helper";
 
 /** What a line's VAT is taken on under rule 6: its VAT base, or its amount with VAT inside. */
 const weightOf = (line: Working, pricesIncludeVat: boolean): number =>
-  pricesIncludeVat
-    ? line.base + line.otv + inVatBaseTotal(line) + line.vat
-    : line.base + line.otv + inVatBaseTotal(line);
+  vatBaseOf(line, pricesIncludeVat) + (pricesIncludeVat ? line.vat : 0);
 
 /** How far an ÖTV amount is from `round(base × rate)`, its breakdown row's own arithmetic. */
 const otvGap = (amount: number, base: number, rate: number): number =>
@@ -43,21 +41,27 @@ const otvTakes = (line: Working, step: number): boolean => {
  * as entered: the kuruş moves between the line's VAT and its base, a kuruş more of VAT to the
  * lines with base to give first; a base it puts below zero gets its ÖTV or other tax issue. A
  * percent ÖTV takes it instead when that is nearer its row's arithmetic (`otvTakes`). A percent
- * other tax outside the VAT base is taken again on the moved base: it is not in the price.
+ * other tax outside the VAT base is taken again on the moved base: it is not in the price. The
+ * lines of a special base are a group of their own per rate and code, as their breakdown row is.
  */
 const adjustPerRate = (
   lines: Working[],
   pricesIncludeVat: boolean,
   issue: ReportIssue
 ): void => {
-  const groups = new Map<number, Working[]>();
+  const groups = new Map<string, Working[]>();
   for (const line of lines) {
     if (line.vatRate === 0) continue;
-    const group = groups.get(line.vatRate) ?? [];
+    const key =
+      line.specialBase === null
+        ? String(line.vatRate)
+        : `${String(line.vatRate)}|${String(line.exemptionCode)}`;
+    const group = groups.get(key) ?? [];
     group.push(line);
-    groups.set(line.vatRate, group);
+    groups.set(key, group);
   }
-  for (const [rate, group] of groups) {
+  for (const group of groups.values()) {
+    const rate = (group[0] as Working).vatRate;
     const weights = group.map((line) => weightOf(line, pricesIncludeVat));
     const vat = sum(group.map((line) => line.vat));
     const total = asKurus(sum(weights));

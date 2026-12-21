@@ -12,6 +12,14 @@ const TAX_TEXTS = {
     EXEMPTION_NOT_IN_FORCE: "İstisna kodu belgenin tarihinde geçerli değil.",
     EXEMPTION_WITH_VAT:
       "İstisna kodu yalnız KDV'si %0 olan satırda kullanılır.",
+    SPECIAL_BASE_CODE_REQUIRED:
+      "Özel matrahlı satıra özel matrah kodu girin (801–812).",
+    SPECIAL_BASE_TOO_LARGE: "Özel matrah, satır tutarını aşamaz.",
+    SPECIAL_BASE_DISCOUNT_TOO_LARGE:
+      "Belge iskontosunun satıra düşen payı özel matrahı aşıyor.",
+    SPECIAL_BASE_WITH_WITHHOLDING: "Özel matrahlı satırda tevkifat olmaz.",
+    SPECIAL_BASE_WITH_TAX:
+      "Özel matrahlı satırda ÖTV ya da KDV matrahına giren başka vergi olmaz.",
     WITHHOLDING_CODE_REQUIRED: "Tevkifatlı satıra tevkifat kodu girin.",
     WITHHOLDING_UNKNOWN: "Tevkifat kodu GİB listesinde yok.",
     WITHHOLDING_CODE_REJECTED:

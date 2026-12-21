@@ -19,6 +19,7 @@ import {
   isRejectedWithholding,
   isWithholdingCode,
   OTV_TAX_TYPE_CODES,
+  SPECIAL_BASE_GROUP,
   STOPAJ_TAX_TYPE_CODES,
   VAT_EXEMPTION_GROUPS,
 } from "./codes.helper";
@@ -61,6 +62,13 @@ type Working = {
   /** The ÖTV's code as GİB spells it, or as given when GİB's list has no such ÖTV code. */
   readonly otvCode: string | null;
   readonly exemptionCode: string | null;
+  /** The special VAT base as given, or null for a line without one. */
+  readonly specialBase: number | null;
+  /**
+   * The part of the line's amount VAT is taken on when it has a special base, after its share of
+   * the document discount: with its VAT when the prices include VAT, else without.
+   */
+  taxedPart: number;
   readonly withholdingCode: string | null;
   readonly share: { numerator: number; denominator: number } | null;
   readonly stopajRate: number | null;
@@ -307,6 +315,10 @@ const prepareLine = (
     line.stopajRate === undefined || line.stopajRate === null
       ? null
       : percentage(CALLER, `${at}.stopajRate`, line.stopajRate);
+  const specialBase =
+    line.specialVatBase === undefined || line.specialVatBase === null
+      ? null
+      : integer(CALLER, `${at}.specialVatBase`, line.specialVatBase);
   const others = otherTaxesOf(line, at);
   const otvInput = otvOf(line.otv ?? null, at);
 
@@ -333,7 +345,11 @@ const prepareLine = (
       if (!found.inForce) issue("EXEMPTION_NOT_IN_FORCE", index, field);
       if (vatRate > 0 && VAT_EXEMPTION_GROUPS.has(found.row.group))
         issue("EXEMPTION_WITH_VAT", index, field);
+      if (specialBase !== null && found.row.group !== SPECIAL_BASE_GROUP)
+        issue("SPECIAL_BASE_CODE_REQUIRED", index, field);
     }
+  } else if (specialBase !== null) {
+    issue("SPECIAL_BASE_CODE_REQUIRED", index, `${at}.exemptionCode`);
   } else if (vatRate === 0) {
     issue("EXEMPTION_REQUIRED", index, `${at}.exemptionCode`);
   }
@@ -346,6 +362,16 @@ const prepareLine = (
     date,
     issue
   );
+
+  // GİB's e-invoice check takes a special base code only on an invoice of type OZELMATRAH (or a
+  // return's or SGK's), which may hold no WithholdingTaxTotal; and the law and tebliğ do not
+  // say how ÖTV or another tax of the VAT base enters a special base. Both are refused, not guessed.
+  if (specialBase !== null) {
+    if ((line.withholding ?? null) !== null)
+      issue("SPECIAL_BASE_WITH_WITHHOLDING", index, `${at}.withholding`);
+    if (otvInput !== null || others.some((tax) => tax.inVatBase))
+      issue("SPECIAL_BASE_WITH_TAX", index, `${at}.specialVatBase`);
+  }
 
   // The ÖTV's and the stopaj's tax type codes, which an e-document's subtotals carry.
   let otvCode: string | null = null;
@@ -383,6 +409,8 @@ const prepareLine = (
     otvInput,
     otvCode,
     exemptionCode,
+    specialBase,
+    taxedPart: 0,
     withholdingCode,
     share,
     stopajRate,

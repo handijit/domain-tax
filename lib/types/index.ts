@@ -101,6 +101,16 @@ type DocumentLineInput = {
    * tax (001) codes go with a line that has VAT.
    */
   readonly exemptionCode?: string | null;
+  /**
+   * The line's special VAT base (özel matrah, KDV Kanunu madde 23), without VAT: what is left of
+   * the price after the bullion's value (23/e) or the purchase price (23/f), worked out by the
+   * caller after the line's own discounts. VAT is taken on it instead of the line's whole amount,
+   * and `exemptionCode` is GİB's special base code (801–812). The line's share of a document
+   * discount comes off it whole: a discount lowers the price, not the value taken out of it. It
+   * is not above the line's amount, and goes with no withholding, no ÖTV and no other tax in the
+   * VAT base (an issue each). Zero is a base (no VAT); left out or null, the line has none.
+   */
+  readonly specialVatBase?: Kurus | null;
   readonly otv?: OtvInput | null;
   readonly withholding?: WithholdingInput | null;
   /** Income tax withholding (`stopaj_orani`) on the line's base. */
@@ -171,8 +181,16 @@ type DocumentLineResult = {
   readonly otherTaxes: readonly OtherTaxResult[];
   /** Σ `otherTaxes[].amount`. */
   readonly otherTax: Kurus;
-  /** What VAT is taken on: the base with ÖTV and the other taxes in the VAT base (rule 5). */
+  /**
+   * What VAT is taken on: the base with ÖTV and the other taxes in the VAT base (rule 5), or the
+   * special VAT base after the line's share of the document discount.
+   */
   readonly vatBase: Kurus;
+  /**
+   * Only on a line with a `specialVatBase`: the part of `base` VAT is not taken on (the bullion's
+   * value, the purchase price), so `outsideVatBase + vatBase` is `base`.
+   */
+  readonly outsideVatBase?: Kurus;
   readonly vatRate: Pct2;
   readonly vat: Kurus;
   /** The per-rate difference `rateTotal` put on this line (already in `vat`): -1, 0 or 1. */
@@ -220,10 +238,15 @@ type TaxBreakdownRow = {
   readonly rate: Pct2 | null;
   readonly numerator: number | null;
   readonly denominator: number | null;
-  /** The VAT row's exemption code (a zero rate), else null. */
+  /** The VAT row's exemption code (a zero rate) or special base code, else null. */
   readonly exemptionCode: string | null;
   /** What the tax is taken on: the base, the VAT base, or the VAT for a withholding. */
   readonly base: Kurus;
+  /**
+   * Only on the VAT row of lines with a `specialVatBase`, which is apart from the rate's other
+   * rows: Σ of what those lines' prices hold outside the VAT base.
+   */
+  readonly outsideVatBase?: Kurus;
   readonly amount: Kurus;
   /** The `rateTotal` difference within `amount`; 0 otherwise. */
   readonly adjustment: Kurus;
@@ -255,6 +278,11 @@ type TaxIssueCode =
   | "EXEMPTION_UNKNOWN"
   | "EXEMPTION_NOT_IN_FORCE"
   | "EXEMPTION_WITH_VAT"
+  | "SPECIAL_BASE_CODE_REQUIRED"
+  | "SPECIAL_BASE_TOO_LARGE"
+  | "SPECIAL_BASE_DISCOUNT_TOO_LARGE"
+  | "SPECIAL_BASE_WITH_WITHHOLDING"
+  | "SPECIAL_BASE_WITH_TAX"
   | "WITHHOLDING_CODE_REQUIRED"
   | "WITHHOLDING_UNKNOWN"
   | "WITHHOLDING_CODE_REJECTED"

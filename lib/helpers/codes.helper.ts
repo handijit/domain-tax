@@ -46,6 +46,12 @@ const OTV_TAX_TYPE_CODES: ReadonlySet<string> = new Set([
  */
 const VAT_EXEMPTION_GROUPS: ReadonlySet<string> = new Set(["full", "partial"]);
 
+/**
+ * The group of GİB's special base codes (801–812, "Özel Matrah Kodları Listesi"): the codes a
+ * line with a special VAT base carries.
+ */
+const SPECIAL_BASE_GROUP = "special_base";
+
 /** GİB's tax type codes of the stopaj: income tax (0003) and corporate tax (0011). */
 const STOPAJ_TAX_TYPE_CODES: ReadonlySet<string> = new Set([
   TAX_TYPE_CODES.incomeStopaj,
@@ -155,6 +161,7 @@ export {
   isRejectedWithholding,
   isWithholdingCode,
   OTV_TAX_TYPE_CODES,
+  SPECIAL_BASE_GROUP,
   STOPAJ_TAX_TYPE_CODES,
   VAT_EXEMPTION_GROUPS,
 };
