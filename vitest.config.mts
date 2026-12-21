@@ -12,6 +12,8 @@ export default mergeConfig(
     barrels: ["lib/index.ts", "lib/sqlite.ts", "lib/types/**"],
   }),
   {
+    // The brute-force net to gross searches take a second here and over five on a CI runner.
+    test: { testTimeout: 30_000 },
     resolve: {
       // The published names of this package's entries point at their barrels, as in
       // tsconfig.json.
