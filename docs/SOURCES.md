@@ -51,6 +51,13 @@ consolidated text there.
   <https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=19631&mevzuatTur=Teblig&mevzuatTertip=5>:
   the bullion's value is taken off the sale price at Borsa İstanbul's closing price of the last
   business day with trading, by the good's fineness. Silver: III/A-4.2.2, the same.
+- **The VAT rate on gold.** The general rate. Vergi Usul Kanunu Genel Tebliği (Sıra No: 379), section 1 —
+  <https://mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatNo=11877&MevzuatTertip=5&MevzuatTur=9>:
+  jewellery made of or holding gold or silver and coined gold and silver are "genel oranda (%18) katma
+  değer vergisine tabi", on what is left after the bullion's value. The general rate is %20 since
+  10.07.2023 (`cbk-7346`); neither list of decision 2007/13033, as first published, names gold,
+  jewellery or coins. The labour a maker charges for working somebody's gold is taxed by itself (KDV
+  Genel Uygulama Tebliği III/A-4.2.1).
 - **Second-hand vehicles and real estate (23/f).** The law's madde 23/f: "matrah, alış bedeli
   düşüldükten sonra kalan tutardır", for a dealer's good bought from someone who is no VAT payer (or
   under an exemption) and not changed in its essence. Tebliğ III/A-4.9, example 1: bought for
@@ -66,8 +73,10 @@ consolidated text there.
   (<https://ebelge.gib.gov.tr/dosyalar/kilavuzlar/UBL-TR1.2.1_Paketi.zip>): the VAT `TaxSubtotal`
   has the special base as `TaxableAmount` and the code as `TaxExemptionReasonCode`, while
   `LineExtensionAmount` is the line's whole amount.
-- **Not found in these texts, so not a rule here:** a sale below the bullion's value or the purchase
-  price, and ÖTV or another tax of the VAT base on such a line. The VAT rate is the line's input.
+- **Not found in these texts, so not a rule here:** the matrah of a sale below the bullion's value or
+  the purchase price, and ÖTV or another tax of the VAT base on such a line. For a price clearly below
+  the market with no good reason, madde 27 and tebliğ III/A-7 take the emsal bedeli as the matrah; they
+  do not say what that means for a special base. The VAT rate is the line's input.
 
 ## Rounding
 
